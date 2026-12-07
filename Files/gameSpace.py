@@ -174,21 +174,23 @@ while keep_playing:
         enemy.draw_object(screen)
         if enemy.get_objectrect().y > screen_height:
             enemies.remove(enemy)
-        elif pygame.Rect.colliderect(ship.get_objectrect(), enemy.get_objectrect()):
-            enemies.remove(enemy)
-            ship.set_image(pygame.transform.scale(playerDead, ((dead_width*0.1)+8, (dead_height*0.1)+8)))
-            print("GAME OVER")
-            Dead = True
-            pygame.time.wait(2000)
 
     collide(ship.get_bullets(),enemies, [])
 
     if Dead:
         keep_playing = False
 
+    for enemy1 in enemies:
+        if pygame.Rect.colliderect(ship.get_objectrect(), enemy1.get_objectrect()):
+                enemies.remove(enemy1)
+                ship.set_image(pygame.transform.scale(playerDead, ((dead_width*0.1)+8, (dead_height*0.1)+8)))
+                print("GAME OVER")
+                Dead = True
+
     pygame.display.update()
 
     clock.tick(60)
 
+pygame.time.wait(2000)
 pygame.quit()
 quit()
