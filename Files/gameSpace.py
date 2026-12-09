@@ -101,6 +101,9 @@ def collide(bullets, enemies, tbr, score):
         i1+=1
     return score
 
+#def continue():
+
+
 os.environ['SDL_VIDEO_WINDOW_POS'] = "%d,%d" % (0,0)
 
 pygame.init()
@@ -109,6 +112,7 @@ screen_width=1395
 screen_height=720
 
 WHITE = (255, 255, 255)
+RED = (255,0,0)
 
 Dead = False
 start = False
@@ -116,6 +120,8 @@ font1 = pygame.font.SysFont("Arial", 100)
 title = font1.render("Space Shooter", True, WHITE)
 font2 = pygame.font.SysFont("Arial", 50)
 text = font2.render("Press ENTER to start", True, WHITE)
+death_text = font1.render("GAME OVER", True, RED)
+death_text2 = font2.render("Press ESCAPE to quit", True, WHITE)
 shipImg = pygame.image.load('../Images/galaga-ship.png')
 enemyImg = pygame.image.load('../Images/galaga-enemy-ship.png')
 playerDead = pygame.image.load('../Images/player_death.png')
@@ -156,9 +162,15 @@ while keep_playing:
                 ship.shoot(screen, WHITE)
             elif pressed[pygame.K_RETURN]:
                 start = True
-    if not(start):
+    if not(start) and not(Dead):
         screen.blit(title,(400,100))
         screen.blit(text,(475,300))
+    elif Dead:
+        enemies = []
+        ship.set_objectrect(pygame.Rect(x1, y1, shipImg_width*0.1, shipImg_height*0.1))
+        screen.blit(death_text,(400,100))
+        screen.blit(death_text2,(475,300))
+        ship.draw_object(screen)
     else:                       
         screen.fill((0, 0, 0))
 
@@ -191,14 +203,10 @@ while keep_playing:
 
         score=collide(ship.get_bullets(),enemies, [], score)
 
-        if Dead:
-            keep_playing = False
-
         for enemy1 in enemies:
             if pygame.Rect.colliderect(ship.get_objectrect(), enemy1.get_objectrect()):
                     enemies.remove(enemy1)
                     ship.set_image(pygame.transform.scale(playerDead, ((dead_width*0.1)+8, (dead_height*0.1)+8)))
-                    print("GAME OVER")
                     print("Score: "+ str(score))
                     Dead = True
 
@@ -208,5 +216,6 @@ while keep_playing:
 
 if Dead:
     pygame.time.wait(2000)
+    #continue()
 pygame.quit()
 quit()
