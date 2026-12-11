@@ -79,7 +79,7 @@ class Bullet:
         self._bulletrect.y = self._bulletrect.y - 2
         self._bulletrect.move(self._bulletrect.x, self._bulletrect.y)
 
-def spawn_enemies(enemies, ex, enemyImg_width, enemyImg_height):
+def spawn_enemies(enemies, ex, enemyImg_width, enemyImg_height, enemyImg, screen):
     enemyship=Enemy(pygame.Rect(ex, 0, enemyImg_width, enemyImg_height), enemyImg,[])
     enemyship.set_image(pygame.transform.scale(enemyImg, (enemyImg_width, enemyImg_height)))
     enemies.append(enemyship)
@@ -101,8 +101,123 @@ def collide(bullets, enemies, tbr, score):
         i1+=1
     return score
 
-#def continue():
+def play_again(screen, death_text, death_text2, keep_playing):
+    while not(keep_playing):
+        for event in pygame.event.get():
+            if event.type == pygame.KEYDOWN:
+                pressed = pygame.key.get_pressed()
+                if pressed[pygame.K_ESCAPE]:
+                    pygame.quit()
+                    quit()
+        screen.fill((0, 0, 0))
+        screen.blit(death_text,(400,200))
+        screen.blit(death_text2,(450,350))
+        pygame.display.update()
 
+def playing():
+    keep_playing=True
+    start = False
+    Dead = False
+    font1 = pygame.font.SysFont("Arial", 100)
+    title = font1.render("Space Shooter", True, WHITE)
+    font2 = pygame.font.SysFont("Arial", 50)
+    text = font2.render("Press ENTER to start", True, WHITE)
+    death_text = font1.render("GAME OVER", True, RED)
+    death_text2 = font2.render("Press ESCAPE to quit", True, WHITE)
+    shipImg = pygame.image.load('../Images/galaga-ship.png')
+    enemyImg = pygame.image.load('../Images/galaga-enemy-ship.png')
+    playerDead = pygame.image.load('../Images/player_death.png')
+    ship_rect = shipImg.get_rect()
+    enemyship_rect = enemyImg.get_rect()
+    dead_rect = playerDead.get_rect()
+    shipImg_width = ship_rect.width
+    shipImg_height = ship_rect.height
+    enemyImg_width = enemyship_rect.width - 1
+    enemyImg_height = enemyship_rect.height - 1
+    dead_width = dead_rect.width
+    dead_height = dead_rect.height
+    enemies = []
+    x1 = 675
+    y1 = 640
+    ex = 45
+    score = 0
+    ship=Player(pygame.Rect(x1, y1, shipImg_width*0.1, shipImg_height*0.1), shipImg, [])
+    ship.set_image(pygame.transform.scale(shipImg, (shipImg_width*0.1, shipImg_height*0.1)))
+
+    screen = pygame.display.set_mode((screen_width,screen_height))
+
+    screen.fill((0, 0, 0))
+
+    clock = pygame.time.Clock()
+
+    while keep_playing:
+        for event in pygame.event.get():
+            if event.type == pygame.QUIT:
+                keep_playing = False
+            elif event.type == pygame.KEYDOWN:
+                pressed = pygame.key.get_pressed()
+                if pressed[pygame.K_SPACE] and start:
+                    ship.shoot(screen, WHITE)
+                elif pressed[pygame.K_RETURN]:
+                    start = True
+                elif pressed[pygame.K_ESCAPE]:
+                    pygame.quit()
+                    quit()
+
+        if not(start) and not(Dead):
+            screen.blit(title,(400,200))
+            screen.blit(text,(475,350))
+        else:                       
+            screen.fill((0, 0, 0))
+
+            ship.draw_object(screen)
+                
+            if len(enemies) <= 15:
+                spawn_enemies(enemies, ex, enemyImg_width*0.03, enemyImg_height*0.03, enemyImg, screen)
+                if ex < screen_width - 45:
+                    ex+=90
+                else:
+                    ex=45 
+            else:
+                for enemy in enemies:
+                    enemy.draw_object(screen)
+
+            ship.move()
+
+            for bullet in ship.get_bullets():
+                bullet.update_bullet()
+                bullet.draw_bullet(screen)
+                if bullet.get_bulletrect().y < bullet.get_bulletrect().height * -1:
+                    ship.get_bullets().remove(bullet)
+
+            for enemy in enemies:
+                enemy.get_objectrect().y = enemy.get_objectrect().y + 2
+                enemy.get_objectrect().move(enemy.get_objectrect().x, enemy.get_objectrect().y)
+                enemy.draw_object(screen)
+                if enemy.get_objectrect().y > screen_height:
+                    enemies.remove(enemy)
+
+            score=collide(ship.get_bullets(),enemies, [], score)
+
+            if Dead:
+                keep_playing=False
+
+            for enemy1 in enemies:
+                if pygame.Rect.colliderect(ship.get_objectrect(), enemy1.get_objectrect()):
+                        enemies.remove(enemy1)
+                        ship.set_image(pygame.transform.scale(playerDead, ((dead_width*0.1)+8, (dead_height*0.1)+8)))
+                        print("Score: "+ str(score))
+                        Dead = True
+
+        pygame.display.update()
+
+        clock.tick(60)
+
+    if Dead:
+        pygame.time.wait(2000)
+        play_again(screen, death_text, death_text2, keep_playing)
+    else:
+        playing()
 
 os.environ['SDL_VIDEO_WINDOW_POS'] = "%d,%d" % (0,0)
 
@@ -114,108 +229,6 @@ screen_height=720
 WHITE = (255, 255, 255)
 RED = (255,0,0)
 
-Dead = False
-start = False
-font1 = pygame.font.SysFont("Arial", 100)
-title = font1.render("Space Shooter", True, WHITE)
-font2 = pygame.font.SysFont("Arial", 50)
-text = font2.render("Press ENTER to start", True, WHITE)
-death_text = font1.render("GAME OVER", True, RED)
-death_text2 = font2.render("Press ESCAPE to quit", True, WHITE)
-shipImg = pygame.image.load('../Images/galaga-ship.png')
-enemyImg = pygame.image.load('../Images/galaga-enemy-ship.png')
-playerDead = pygame.image.load('../Images/player_death.png')
-ship_rect = shipImg.get_rect()
-enemyship_rect = enemyImg.get_rect()
-dead_rect = playerDead.get_rect()
-shipImg_width = ship_rect.width
-shipImg_height = ship_rect.height
-enemyImg_width = enemyship_rect.width - 1
-enemyImg_height = enemyship_rect.height - 1
-dead_width = dead_rect.width
-dead_height = dead_rect.height
-enemies = []
-x1 = 675
-y1 = 640
-ex = 45
-score = 0
-ship=Player(pygame.Rect(x1, y1, shipImg_width*0.1, shipImg_height*0.1), shipImg, [])
-ship.set_image(pygame.transform.scale(shipImg, (shipImg_width*0.1, shipImg_height*0.1)))
-
-screen = pygame.display.set_mode((screen_width,screen_height))
-
 pygame.display.set_caption("Bootleg Galaga")
 
-screen.fill((0, 0, 0))
-
-clock = pygame.time.Clock()
-
-keep_playing=True
-
-while keep_playing:
-    for event in pygame.event.get():
-        if event.type == pygame.QUIT:
-            keep_playing = False
-        elif event.type == pygame.KEYDOWN:
-            pressed = pygame.key.get_pressed()
-            if pressed[pygame.K_SPACE] and start:
-                ship.shoot(screen, WHITE)
-            elif pressed[pygame.K_RETURN]:
-                start = True
-    if not(start) and not(Dead):
-        screen.blit(title,(400,100))
-        screen.blit(text,(475,300))
-    elif Dead:
-        enemies = []
-        ship.set_objectrect(pygame.Rect(x1, y1, shipImg_width*0.1, shipImg_height*0.1))
-        screen.blit(death_text,(400,100))
-        screen.blit(death_text2,(475,300))
-        ship.draw_object(screen)
-    else:                       
-        screen.fill((0, 0, 0))
-
-        ship.draw_object(screen)
-            
-        if len(enemies) <= 15:
-            spawn_enemies(enemies, ex, enemyImg_width*0.03, enemyImg_height*0.03)
-            if ex < screen_width - 45:
-                ex+=90
-            else:
-                ex=45 
-        else:
-            for enemy in enemies:
-                enemy.draw_object(screen)
-
-        ship.move()
-
-        for bullet in ship.get_bullets():
-            bullet.update_bullet()
-            bullet.draw_bullet(screen)
-            if bullet.get_bulletrect().y < bullet.get_bulletrect().height * -1:
-                ship.get_bullets().remove(bullet)
-
-        for enemy in enemies:
-            enemy.get_objectrect().y = enemy.get_objectrect().y + 2
-            enemy.get_objectrect().move(enemy.get_objectrect().x, enemy.get_objectrect().y)
-            enemy.draw_object(screen)
-            if enemy.get_objectrect().y > screen_height:
-                enemies.remove(enemy)
-
-        score=collide(ship.get_bullets(),enemies, [], score)
-
-        for enemy1 in enemies:
-            if pygame.Rect.colliderect(ship.get_objectrect(), enemy1.get_objectrect()):
-                    enemies.remove(enemy1)
-                    ship.set_image(pygame.transform.scale(playerDead, ((dead_width*0.1)+8, (dead_height*0.1)+8)))
-                    print("Score: "+ str(score))
-                    Dead = True
-
-    pygame.display.update()
-
-    clock.tick(60)
-
-if Dead:
-    pygame.time.wait(2000)
-    #continue()
-pygame.quit()
-quit()
+playing()
