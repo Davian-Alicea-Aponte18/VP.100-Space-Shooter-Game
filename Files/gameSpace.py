@@ -30,13 +30,13 @@ class Player(GameObject):
     def move(self):
         pressed = pygame.key.get_pressed()
         if pressed[pygame.K_LEFT] or pressed[pygame.K_a]:
-            self._objectrect.x = self._objectrect.x - 2
+            self._objectrect.x = self._objectrect.x - 3
         if pressed[pygame.K_RIGHT] or pressed[pygame.K_d]:
-            self._objectrect.x = self._objectrect.x + 2
+            self._objectrect.x = self._objectrect.x + 3
         if pressed[pygame.K_UP] or pressed[pygame.K_w]:
-            self._objectrect.y = self._objectrect.y - 2
+            self._objectrect.y = self._objectrect.y - 3
         if pressed[pygame.K_DOWN] or pressed[pygame.K_s]:
-            self._objectrect.y = self._objectrect.y + 2
+            self._objectrect.y = self._objectrect.y + 3
 
     def shoot(self, screen, color):
         player_bullet=Bullet(self._objectrect.x + 15, self._objectrect.y, color)
@@ -79,12 +79,23 @@ class Bullet:
         self._bulletrect.y = self._bulletrect.y - 6
         self._bulletrect.move(self._bulletrect.x, self._bulletrect.y)
 
-def spawn_enemies(enemies, ex, enemyImg_width, enemyImg_height, enemyImg, screen):
+def spawn_enemy(enemies, ex, enemyImg_width, enemyImg_height, enemyImg, screen):
     enemyship=Enemy(pygame.Rect(ex, 0, enemyImg_width, enemyImg_height), enemyImg,[])
     enemyship.set_image(pygame.transform.scale(enemyImg, (enemyImg_width, enemyImg_height)))
     enemies.append(enemyship)
     for enemy in enemies:
         enemy.draw_object(screen)
+
+def spawn_enemies(enemies, enemyImg_width, enemyImg_height, enemyImg, screen, screen_width, num):
+    if len(enemies) <= 15:
+        if num == 0:
+            ex=90*0.5
+        else:
+            ex=90*num 
+        spawn_enemy(enemies, ex, enemyImg_width*0.03, enemyImg_height*0.03, enemyImg, screen)
+    else:
+        for enemy in enemies:
+            enemy.draw_object(screen)
 
 def collide(bullets, enemies, tbr, score):
     for i1 in range(len(bullets)):
@@ -119,6 +130,7 @@ def play_again(screen, death_text, death_text2, keep_playing):
 
 def playing():
     keep_playing=True
+    initial=True
     start = False
     Dead = False
     font1 = pygame.font.SysFont("Arial", 100)
@@ -178,16 +190,20 @@ def playing():
             screen.fill((0, 0, 0))
 
             ship.draw_object(screen)
-                
-            if len(enemies) <= 15:
-                spawn_enemies(enemies, ex, enemyImg_width*0.03, enemyImg_height*0.03, enemyImg, screen)
-                if ex < screen_width - 45:
-                    ex+=90
+            
+            if initial:
+                if len(enemies) <= 15:
+                    spawn_enemy(enemies, ex, enemyImg_width*0.03, enemyImg_height*0.03, enemyImg, screen)
+                    if ex < screen_width - 45:
+                        ex+=90
+                    else:
+                        ex=45
                 else:
-                    ex=45 
-            else:
-                for enemy in enemies:
-                    enemy.draw_object(screen)
+                    initial = False 
+
+            if not(initial):
+                num = random.randint(0,15)
+                spawn_enemies(enemies, enemyImg_width, enemyImg_height, enemyImg, screen, screen_width, num)
 
             ship.move()
 
@@ -203,6 +219,7 @@ def playing():
                 enemy.draw_object(screen)
                 if enemy.get_objectrect().y > screen_height:
                     enemies.remove(enemy)
+                    initial = True
 
             score=collide(ship.get_bullets(),enemies, [], score)
 
