@@ -49,7 +49,7 @@ class Bullet:
     def __init__(self, x, y, color):
         self._x=x
         self._y=y
-        self._bulletrect = pygame.Rect(self._x, self._y, 10, 30)
+        self._bulletrect = pygame.Rect(self._x, self._y-20, 10, 30)
         self._color=color
 
     def set_x(self, x):
@@ -76,7 +76,7 @@ class Bullet:
         pygame.draw.rect(screen, self._color, self._bulletrect)
 
     def update_bullet(self):
-        self._bulletrect.y = self._bulletrect.y - 2
+        self._bulletrect.y = self._bulletrect.y - 6
         self._bulletrect.move(self._bulletrect.x, self._bulletrect.y)
 
 def spawn_enemies(enemies, ex, enemyImg_width, enemyImg_height, enemyImg, screen):
@@ -109,6 +109,9 @@ def play_again(screen, death_text, death_text2, keep_playing):
                 if pressed[pygame.K_ESCAPE]:
                     pygame.quit()
                     quit()
+            elif event.type == pygame.WINDOWCLOSE:
+                pygame.quit()
+                quit()
         screen.fill((0, 0, 0))
         screen.blit(death_text,(400,200))
         screen.blit(death_text2,(450,350))
@@ -127,6 +130,7 @@ def playing():
     shipImg = pygame.image.load('../Images/galaga-ship.png')
     enemyImg = pygame.image.load('../Images/galaga-enemy-ship.png')
     playerDead = pygame.image.load('../Images/player_death.png')
+    enemyDead = pygame.image.load('../Images/enemy_death.png')
     ship_rect = shipImg.get_rect()
     enemyship_rect = enemyImg.get_rect()
     dead_rect = playerDead.get_rect()
@@ -154,6 +158,9 @@ def playing():
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 keep_playing = False
+            elif event.type == pygame.WINDOWCLOSE:
+                pygame.quit()
+                quit()
             elif event.type == pygame.KEYDOWN:
                 pressed = pygame.key.get_pressed()
                 if pressed[pygame.K_SPACE] and start:
@@ -204,9 +211,8 @@ def playing():
 
             for enemy1 in enemies:
                 if pygame.Rect.colliderect(ship.get_objectrect(), enemy1.get_objectrect()):
-                        enemies.remove(enemy1)
+                        enemy1.set_image(pygame.transform.scale(enemyDead, ((dead_width*0.1)+8, (dead_height*0.1)+8)))
                         ship.set_image(pygame.transform.scale(playerDead, ((dead_width*0.1)+8, (dead_height*0.1)+8)))
-                        print("Score: "+ str(score))
                         Dead = True
 
         pygame.display.update()
@@ -214,7 +220,8 @@ def playing():
         clock.tick(60)
 
     if Dead:
-        pygame.time.wait(2000)
+        pygame.time.wait(1000)
+        print("Score: "+ str(score))
         play_again(screen, death_text, death_text2, keep_playing)
     else:
         playing()
